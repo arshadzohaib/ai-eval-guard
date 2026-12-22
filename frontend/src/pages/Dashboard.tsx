@@ -95,6 +95,77 @@ function getStatusBadgeMeta(status: CaseDiffStatus): {
   }
 }
 
+function CaseDiffDetails({
+  row,
+  labelA,
+  labelB,
+}: {
+  row: CompareCaseRow;
+  labelA: string;
+  labelB: string;
+}) {
+  return (
+    <div className="space-y-3 rounded-xl border border-slate-200/80 bg-white p-3.5 sm:p-4">
+      <div>
+        <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+          Expected Answer
+        </p>
+        <p className="mt-1 text-xs leading-relaxed text-slate-700">{row.expected_answer}</p>
+      </div>
+
+      <div className="grid gap-3 md:grid-cols-2">
+        <div className="min-w-0 rounded-xl border border-[#059669]/20 bg-[#ECFDF5]/40 p-3">
+          <div className="flex flex-wrap items-center justify-between gap-1">
+            <span className="text-[11px] font-semibold text-[#047857]">
+              Version A ({labelA})
+            </span>
+            <span className="text-[11px] font-medium text-[#047857]">
+              Score: {(row.runA.score * 100).toFixed(0)}%
+            </span>
+          </div>
+          <p className="mt-1.5 whitespace-pre-wrap break-words text-xs leading-relaxed text-slate-800">
+            {row.runA.actual_output || '(No output)'}
+          </p>
+        </div>
+
+        <div
+          className={`min-w-0 rounded-xl border p-3 ${
+            row.status === 'regression' || row.runB.hallucinated
+              ? 'border-red-200 bg-red-50/40'
+              : 'border-slate-200 bg-slate-50/60'
+          }`}
+        >
+          <div className="flex flex-wrap items-center justify-between gap-1">
+            <span className="text-[11px] font-semibold text-slate-800">
+              Version B ({labelB})
+            </span>
+            <span
+              className={`text-[11px] font-medium ${
+                row.runB.hallucinated ? 'text-[#EF4444]' : 'text-slate-600'
+              }`}
+            >
+              Score: {(row.runB.score * 100).toFixed(0)}%
+              {row.runB.hallucinated ? ' · Hallucinated' : ''}
+            </span>
+          </div>
+          <p className="mt-1.5 whitespace-pre-wrap break-words text-xs leading-relaxed text-slate-800">
+            {row.runB.actual_output || '(No output)'}
+          </p>
+        </div>
+      </div>
+
+      <div className="rounded-xl bg-[#F4F6F5] p-3">
+        <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+          LLM-as-a-Judge Reason (Version B)
+        </p>
+        <p className="mt-1 break-words text-xs leading-relaxed text-slate-700">
+          {row.runB.judge_reason ?? 'No judge reason recorded.'}
+        </p>
+      </div>
+    </div>
+  );
+}
+
 export function Dashboard({ comparison, loading, error, onOpenRunModal }: DashboardProps) {
   const [filter, setFilter] = useState<CaseFilter>('all');
   const [expandedCaseId, setExpandedCaseId] = useState<string | null>(null);
@@ -176,11 +247,11 @@ export function Dashboard({ comparison, loading, error, onOpenRunModal }: Dashbo
 
   if (loading) {
     return (
-      <div className="grid gap-5 md:grid-cols-3">
+      <div className="grid gap-4 sm:gap-5 md:grid-cols-2 xl:grid-cols-3">
         {[1, 2, 3].map((idx) => (
           <div
             key={idx}
-            className="h-56 animate-pulse rounded-2xl border border-slate-200/75 bg-white p-6 shadow-sm"
+            className="h-56 animate-pulse rounded-2xl border border-slate-200/75 bg-white p-5 shadow-sm"
           />
         ))}
       </div>
@@ -189,7 +260,7 @@ export function Dashboard({ comparison, loading, error, onOpenRunModal }: Dashbo
 
   if (error) {
     return (
-      <div className="rounded-2xl border border-red-200 bg-white p-6 shadow-sm">
+      <div className="rounded-2xl border border-red-200 bg-white p-5 shadow-sm sm:p-6">
         <div className="flex items-center gap-2 text-sm font-semibold text-[#EF4444]">
           <AlertTriangle className="h-4 w-4" />
           Unable to load comparison
@@ -201,7 +272,7 @@ export function Dashboard({ comparison, loading, error, onOpenRunModal }: Dashbo
 
   if (!comparison) {
     return (
-      <div className="flex flex-col items-center justify-center rounded-2xl border border-slate-200/80 bg-white px-6 py-16 text-center shadow-sm">
+      <div className="flex flex-col items-center justify-center rounded-2xl border border-slate-200/80 bg-white px-5 py-14 text-center shadow-sm sm:px-6 sm:py-16">
         <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#ECFDF5] text-[#059669]">
           <Sparkles className="h-6 w-6" />
         </div>
@@ -231,17 +302,15 @@ export function Dashboard({ comparison, loading, error, onOpenRunModal }: Dashbo
   const hallRateB = totalCases > 0 ? (hallB / totalCases) * 100 : 0;
 
   return (
-    <div className="space-y-5">
-      {/* Top Row: 3 Rounded Cards */}
-      <div className="grid gap-5 lg:grid-cols-3">
+    <div className="space-y-4 sm:space-y-5">
+      {/* Top Row: 3 Rounded Cards (1 col mobile, 2 cols tablet with full-width Hero, 3 cols desktop) */}
+      <div className="grid grid-cols-1 gap-4 sm:gap-5 md:grid-cols-2 xl:grid-cols-3">
         {/* Card 1: Emerald Hero Card — Accuracy Score */}
-        <article className="flex flex-col justify-between rounded-2xl bg-gradient-to-br from-[#059669] to-[#047857] p-6 text-white shadow-sm">
-          <div className="flex items-start justify-between gap-2">
+        <article className="flex min-w-0 flex-col justify-between rounded-2xl bg-gradient-to-br from-[#059669] to-[#047857] p-5 text-white shadow-sm sm:p-6 md:col-span-2 xl:col-span-1">
+          <div className="flex flex-wrap items-start justify-between gap-2">
             <div>
               <p className="text-xs font-medium text-[#ECFDF5]/85">Accuracy Score</p>
-              <p className="mt-0.5 text-[11px] text-[#ECFDF5]/70">
-                Version A vs. Version B
-              </p>
+              <p className="mt-0.5 text-[11px] text-[#ECFDF5]/70">Version A vs. Version B</p>
             </div>
             <span className="inline-flex items-center gap-1 rounded-full bg-white/15 px-3 py-1 text-[11px] font-semibold text-white backdrop-blur-sm">
               {costDeltaPct <= 0
@@ -250,13 +319,13 @@ export function Dashboard({ comparison, loading, error, onOpenRunModal }: Dashbo
             </span>
           </div>
 
-          <div className="my-5">
-            <div className="flex flex-wrap items-baseline gap-2.5">
-              <span className="text-3xl font-bold tracking-tight">
+          <div className="my-4 sm:my-5">
+            <div className="flex flex-wrap items-baseline gap-2 sm:gap-2.5">
+              <span className="text-2xl font-bold tracking-tight sm:text-3xl">
                 {formatPct(comparison.runA.avg_accuracy)}
               </span>
-              <span className="text-sm font-medium text-[#ECFDF5]/75">vs</span>
-              <span className="text-3xl font-bold tracking-tight">
+              <span className="text-xs font-medium text-[#ECFDF5]/75 sm:text-sm">vs</span>
+              <span className="text-2xl font-bold tracking-tight sm:text-3xl">
                 {formatPct(comparison.runB.avg_accuracy)}
               </span>
             </div>
@@ -264,9 +333,7 @@ export function Dashboard({ comparison, loading, error, onOpenRunModal }: Dashbo
             <div className="mt-3 flex flex-wrap items-center gap-2">
               <span
                 className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold ${
-                  accDeltaPct < 0
-                    ? 'bg-[#EF4444] text-white'
-                    : 'bg-[#ECFDF5] text-[#047857]'
+                  accDeltaPct < 0 ? 'bg-[#EF4444] text-white' : 'bg-[#ECFDF5] text-[#047857]'
                 }`}
               >
                 {accDeltaPct < 0 ? (
@@ -284,15 +351,15 @@ export function Dashboard({ comparison, loading, error, onOpenRunModal }: Dashbo
             </div>
           </div>
 
-          <div className="flex items-center justify-between border-t border-white/15 pt-3 text-[11px] text-[#ECFDF5]/85">
-            <span className="truncate pr-2">A: {comparison.runA.label}</span>
-            <span className="truncate pl-2 text-right">B: {comparison.runB.label}</span>
+          <div className="flex flex-col gap-1 border-t border-white/15 pt-3 text-[11px] text-[#ECFDF5]/85 sm:flex-row sm:items-center sm:justify-between">
+            <span className="truncate">A: {comparison.runA.label}</span>
+            <span className="truncate sm:text-right">B: {comparison.runB.label}</span>
           </div>
         </article>
 
         {/* Card 2: Evaluation Metrics Card (Recharts BarChart) */}
-        <article className="flex flex-col justify-between rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm">
-          <div className="flex items-center justify-between">
+        <article className="flex min-w-0 flex-col justify-between rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm sm:p-6">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h2 className="text-sm font-semibold text-slate-900">Evaluation Metrics</h2>
               <p className="text-[11px] text-slate-500">Relative comparison (A vs. B)</p>
@@ -309,9 +376,13 @@ export function Dashboard({ comparison, loading, error, onOpenRunModal }: Dashbo
             </div>
           </div>
 
-          <div className="mt-3 h-40 w-full">
+          <div className="mt-3 h-40 w-full min-w-0">
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={barChartData} barGap={6} margin={{ top: 8, right: 4, left: -24, bottom: 0 }}>
+              <BarChart
+                data={barChartData}
+                barGap={6}
+                margin={{ top: 8, right: 4, left: -24, bottom: 0 }}
+              >
                 <CartesianGrid vertical={false} stroke="#F1F5F9" />
                 <XAxis
                   dataKey="metric"
@@ -351,22 +422,23 @@ export function Dashboard({ comparison, loading, error, onOpenRunModal }: Dashbo
           </div>
 
           <div className="mt-2 grid grid-cols-3 gap-2 border-t border-slate-100 pt-3 text-center text-[11px]">
-            <div>
+            <div className="min-w-0">
               <p className="text-slate-400">Avg Latency</p>
-              <p className="font-semibold text-slate-800">
+              <p className="truncate font-semibold text-slate-800">
                 {Math.round(comparison.runA.avg_latency_ms ?? 0)} /{' '}
                 {Math.round(comparison.runB.avg_latency_ms ?? 0)}ms
               </p>
             </div>
-            <div>
+            <div className="min-w-0">
               <p className="text-slate-400">Accuracy</p>
-              <p className="font-semibold text-slate-800">
-                {formatPct(comparison.runA.avg_accuracy)} / {formatPct(comparison.runB.avg_accuracy)}
+              <p className="truncate font-semibold text-slate-800">
+                {formatPct(comparison.runA.avg_accuracy)} /{' '}
+                {formatPct(comparison.runB.avg_accuracy)}
               </p>
             </div>
-            <div>
+            <div className="min-w-0">
               <p className="text-slate-400">Delta Lat.</p>
-              <p className="font-semibold text-slate-800">
+              <p className="truncate font-semibold text-slate-800">
                 {comparison.deltas.latencyDeltaMs >= 0 ? '+' : ''}
                 {comparison.deltas.latencyDeltaMs}ms
               </p>
@@ -375,12 +447,12 @@ export function Dashboard({ comparison, loading, error, onOpenRunModal }: Dashbo
         </article>
 
         {/* Card 3: Token & Cost Trend Card (Recharts AreaChart) */}
-        <article className="flex flex-col justify-between rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm">
-          <div className="flex items-start justify-between gap-2">
+        <article className="flex min-w-0 flex-col justify-between rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm sm:p-6">
+          <div className="flex flex-wrap items-start justify-between gap-2">
             <div>
               <h2 className="text-sm font-semibold text-slate-900">Token &amp; Cost Trend</h2>
               <div className="mt-1 flex items-baseline gap-2">
-                <span className="text-2xl font-bold tracking-tight text-slate-900">
+                <span className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">
                   {formatUsd(comparison.runB.total_cost_usd)}
                 </span>
                 <span className="text-[11px] text-slate-400">Ver B total</span>
@@ -389,9 +461,7 @@ export function Dashboard({ comparison, loading, error, onOpenRunModal }: Dashbo
 
             <span
               className={`rounded-full px-2.5 py-1 text-[11px] font-semibold ${
-                costDeltaPct <= 0
-                  ? 'bg-[#ECFDF5] text-[#047857]'
-                  : 'bg-red-50 text-[#EF4444]'
+                costDeltaPct <= 0 ? 'bg-[#ECFDF5] text-[#047857]' : 'bg-red-50 text-[#EF4444]'
               }`}
             >
               {costDeltaPct <= 0
@@ -400,7 +470,7 @@ export function Dashboard({ comparison, loading, error, onOpenRunModal }: Dashbo
             </span>
           </div>
 
-          <div className="mt-3 h-36 w-full">
+          <div className="mt-3 h-36 w-full min-w-0">
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart data={costTrendData} margin={{ top: 8, right: 4, left: -24, bottom: 0 }}>
                 <defs>
@@ -458,7 +528,7 @@ export function Dashboard({ comparison, loading, error, onOpenRunModal }: Dashbo
             </ResponsiveContainer>
           </div>
 
-          <div className="mt-2 flex items-center justify-between border-t border-slate-100 pt-3 text-[11px] text-slate-500">
+          <div className="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3 text-[11px] text-slate-500">
             <span>Baseline (Ver A): {formatUsd(comparison.runA.total_cost_usd)}</span>
             <span className="font-medium text-slate-700">
               Delta: {comparison.deltas.costDeltaUsd >= 0 ? '+' : ''}
@@ -469,14 +539,14 @@ export function Dashboard({ comparison, loading, error, onOpenRunModal }: Dashbo
       </div>
 
       {/* Bottom Row: Wide Breakdown Table (8 cols) + Hallucination Rate Card (4 cols) */}
-      <div className="grid gap-5 lg:grid-cols-12">
-        {/* Test Cases Breakdown Table */}
-        <section className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm lg:col-span-8">
-          <div className="flex flex-wrap items-center justify-between gap-3 pb-4">
+      <div className="grid grid-cols-1 gap-4 sm:gap-5 lg:grid-cols-12">
+        {/* Test Cases Breakdown */}
+        <section className="min-w-0 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm sm:p-6 lg:col-span-8">
+          <div className="flex flex-col justify-between gap-3 pb-4 sm:flex-row sm:items-center">
             <div>
               <h2 className="text-sm font-semibold text-slate-900">Test Cases Breakdown</h2>
               <p className="text-xs text-slate-500">
-                Click any row to inspect Expected Answer, Version A vs. Version B outputs, and Judge
+                Tap any test case to inspect Expected Answer, Version A vs. B outputs, and Judge
                 reasoning.
               </p>
             </div>
@@ -497,7 +567,7 @@ export function Dashboard({ comparison, loading, error, onOpenRunModal }: Dashbo
                     key={key}
                     type="button"
                     onClick={() => setFilter(key)}
-                    className={`rounded-full px-3 py-1 text-xs font-medium transition ${
+                    className={`rounded-full px-3 py-1.5 text-xs font-medium transition ${
                       active
                         ? isRegFilter
                           ? 'bg-[#EF4444] text-white'
@@ -512,7 +582,82 @@ export function Dashboard({ comparison, loading, error, onOpenRunModal }: Dashbo
             </div>
           </div>
 
-          <div className="overflow-x-auto">
+          {/* Mobile Stacked Card List (<md) — zero horizontal scrolling */}
+          <div className="space-y-3 md:hidden">
+            {filteredCases.length === 0 ? (
+              <div className="py-10 text-center text-xs text-slate-400">
+                No test cases match the selected filter.
+              </div>
+            ) : (
+              filteredCases.map((row) => {
+                const isExpanded = expandedCaseId === row.test_case_id;
+                const badge = getStatusBadgeMeta(row.status);
+                return (
+                  <div
+                    key={row.test_case_id}
+                    className="overflow-hidden rounded-xl border border-slate-200/80 bg-[#F4F6F5]/40"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => setExpandedCaseId(isExpanded ? null : row.test_case_id)}
+                      className="flex w-full flex-col gap-2.5 p-3.5 text-left"
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <span className="text-xs font-semibold leading-snug text-slate-800">
+                          {row.question}
+                        </span>
+                        {isExpanded ? (
+                          <ChevronUp className="mt-0.5 h-4 w-4 shrink-0 text-slate-400" />
+                        ) : (
+                          <ChevronDown className="mt-0.5 h-4 w-4 shrink-0 text-slate-400" />
+                        )}
+                      </div>
+
+                      <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                        <span
+                          className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 font-medium ${badge.pillClass}`}
+                        >
+                          <span className={`h-1.5 w-1.5 rounded-full ${badge.dotClass}`} />
+                          {badge.label}
+                        </span>
+
+                        <span className="font-semibold text-slate-800">
+                          {(row.runA.score * 100).toFixed(0)}% →{' '}
+                          <span
+                            className={
+                              row.runB.score < row.runA.score
+                                ? 'text-[#EF4444]'
+                                : 'text-[#059669]'
+                            }
+                          >
+                            {(row.runB.score * 100).toFixed(0)}%
+                          </span>
+                        </span>
+                      </div>
+
+                      <div className="flex items-center justify-between text-[11px] text-slate-500">
+                        <span className="truncate font-mono">{comparison.runB.model}</span>
+                        <span className="shrink-0">{row.runB.latency_ms} ms</span>
+                      </div>
+                    </button>
+
+                    {isExpanded && (
+                      <div className="border-t border-slate-200/70 p-3">
+                        <CaseDiffDetails
+                          row={row}
+                          labelA={comparison.runA.label}
+                          labelB={comparison.runB.label}
+                        />
+                      </div>
+                    )}
+                  </div>
+                );
+              })
+            )}
+          </div>
+
+          {/* Tablet & Desktop Table (md+) */}
+          <div className="hidden overflow-x-auto md:block">
             <table className="w-full border-collapse text-left text-xs">
               <thead>
                 <tr className="border-y border-slate-100 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
@@ -585,68 +730,11 @@ export function Dashboard({ comparison, loading, error, onOpenRunModal }: Dashbo
                         {isExpanded && (
                           <tr className="bg-[#F4F6F5]/50">
                             <td colSpan={5} className="p-4">
-                              <div className="space-y-3 rounded-xl border border-slate-200/80 bg-white p-4">
-                                <div>
-                                  <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-                                    Expected Answer
-                                  </p>
-                                  <p className="mt-1 text-xs leading-relaxed text-slate-700">
-                                    {row.expected_answer}
-                                  </p>
-                                </div>
-
-                                <div className="grid gap-3 md:grid-cols-2">
-                                  <div className="rounded-xl border border-[#059669]/20 bg-[#ECFDF5]/40 p-3">
-                                    <div className="flex items-center justify-between">
-                                      <span className="text-[11px] font-semibold text-[#047857]">
-                                        Version A Output ({comparison.runA.label})
-                                      </span>
-                                      <span className="text-[11px] font-medium text-[#047857]">
-                                        Score: {(row.runA.score * 100).toFixed(0)}%
-                                      </span>
-                                    </div>
-                                    <p className="mt-1.5 whitespace-pre-wrap text-xs leading-relaxed text-slate-800">
-                                      {row.runA.actual_output || '(No output)'}
-                                    </p>
-                                  </div>
-
-                                  <div
-                                    className={`rounded-xl border p-3 ${
-                                      row.status === 'regression' || row.runB.hallucinated
-                                        ? 'border-red-200 bg-red-50/40'
-                                        : 'border-slate-200 bg-slate-50/60'
-                                    }`}
-                                  >
-                                    <div className="flex items-center justify-between">
-                                      <span className="text-[11px] font-semibold text-slate-800">
-                                        Version B Output ({comparison.runB.label})
-                                      </span>
-                                      <span
-                                        className={`text-[11px] font-medium ${
-                                          row.runB.hallucinated
-                                            ? 'text-[#EF4444]'
-                                            : 'text-slate-600'
-                                        }`}
-                                      >
-                                        Score: {(row.runB.score * 100).toFixed(0)}%
-                                        {row.runB.hallucinated ? ' · Hallucinated' : ''}
-                                      </span>
-                                    </div>
-                                    <p className="mt-1.5 whitespace-pre-wrap text-xs leading-relaxed text-slate-800">
-                                      {row.runB.actual_output || '(No output)'}
-                                    </p>
-                                  </div>
-                                </div>
-
-                                <div className="rounded-xl bg-[#F4F6F5] p-3">
-                                  <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-                                    LLM-as-a-Judge Reason (Version B)
-                                  </p>
-                                  <p className="mt-1 text-xs leading-relaxed text-slate-700">
-                                    {row.runB.judge_reason ?? 'No judge reason recorded.'}
-                                  </p>
-                                </div>
-                              </div>
+                              <CaseDiffDetails
+                                row={row}
+                                labelA={comparison.runA.label}
+                                labelB={comparison.runB.label}
+                              />
                             </td>
                           </tr>
                         )}
@@ -660,9 +748,9 @@ export function Dashboard({ comparison, loading, error, onOpenRunModal }: Dashbo
         </section>
 
         {/* Right Side Card: Hallucination Rate & Regression Verdict */}
-        <aside className="flex flex-col justify-between rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm lg:col-span-4">
+        <aside className="flex min-w-0 flex-col justify-between rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm sm:p-6 lg:col-span-4">
           <div>
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between gap-2">
               <h2 className="text-sm font-semibold text-slate-900">Hallucination Rate</h2>
               <span
                 className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
@@ -673,9 +761,9 @@ export function Dashboard({ comparison, loading, error, onOpenRunModal }: Dashbo
               </span>
             </div>
 
-            <div className="mt-5 flex items-baseline gap-2.5">
+            <div className="mt-4 flex items-baseline gap-2.5 sm:mt-5">
               <span
-                className={`text-4xl font-bold tracking-tight ${
+                className={`text-3xl font-bold tracking-tight sm:text-4xl ${
                   hallB > 0 ? 'text-[#EF4444]' : 'text-[#059669]'
                 }`}
               >
@@ -706,7 +794,7 @@ export function Dashboard({ comparison, loading, error, onOpenRunModal }: Dashbo
 
           {/* Regression Verdict Banner */}
           <div
-            className={`mt-6 rounded-2xl border p-4 ${
+            className={`mt-5 rounded-2xl border p-4 sm:mt-6 ${
               comparison.regressionDetected
                 ? 'border-red-200 bg-red-50/70'
                 : 'border-[#059669]/20 bg-[#ECFDF5]'
@@ -718,7 +806,7 @@ export function Dashboard({ comparison, loading, error, onOpenRunModal }: Dashbo
               ) : (
                 <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#059669]" />
               )}
-              <div>
+              <div className="min-w-0">
                 <p
                   className={`text-xs font-semibold ${
                     comparison.regressionDetected ? 'text-[#EF4444]' : 'text-[#047857]'
@@ -728,7 +816,7 @@ export function Dashboard({ comparison, loading, error, onOpenRunModal }: Dashbo
                     ? 'Regression Detected — Do Not Ship'
                     : 'Safe to Ship — Passed Guardrails'}
                 </p>
-                <p className="mt-1 text-xs leading-relaxed text-slate-700">
+                <p className="mt-1 break-words text-xs leading-relaxed text-slate-700">
                   {comparison.summary}
                 </p>
               </div>

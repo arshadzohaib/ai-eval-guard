@@ -82,14 +82,14 @@ export function RunEvalModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4 backdrop-blur-[2px]"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-slate-900/40 p-3 backdrop-blur-[2px] sm:items-center sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="run-eval-modal-title"
     >
-      <div className="w-full max-w-xl rounded-2xl border border-slate-200 bg-white p-6 shadow-xl">
-        <div className="flex items-center justify-between border-b border-slate-100 pb-4">
-          <div>
+      <div className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl border border-slate-200 bg-white p-4 shadow-xl sm:p-6">
+        <div className="flex items-start justify-between gap-3 border-b border-slate-100 pb-4">
+          <div className="min-w-0">
             <h2 id="run-eval-modal-title" className="text-base font-semibold text-slate-900">
               Run Live Evaluation
             </h2>
@@ -101,7 +101,7 @@ export function RunEvalModal({
             type="button"
             onClick={onClose}
             disabled={submitting}
-            className="rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 disabled:opacity-50"
+            className="shrink-0 rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 disabled:opacity-50"
             aria-label="Close modal"
           >
             <X className="h-4 w-4" />
@@ -109,15 +109,15 @@ export function RunEvalModal({
         </div>
 
         <form onSubmit={(e) => void handleSubmit(e)} className="mt-4 space-y-4">
-          <div className="grid gap-4 sm:grid-cols-2">
-            <label className="flex flex-col gap-1.5 text-xs">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <label className="flex min-w-0 flex-col gap-1.5 text-xs">
               <span className="font-medium text-slate-700">Benchmark Dataset</span>
               <select
                 value={datasetId}
                 onChange={(e) => setDatasetId(e.target.value)}
                 required
                 disabled={submitting}
-                className="rounded-xl border border-slate-200 bg-[#F4F6F5] px-3 py-2 text-xs text-slate-900 outline-none focus:border-[#059669] focus:bg-white"
+                className="w-full min-w-0 rounded-xl border border-slate-200 bg-[#F4F6F5] px-3 py-2 text-sm text-slate-900 outline-none focus:border-[#059669] focus:bg-white sm:text-xs"
               >
                 {datasets.map((ds) => (
                   <option key={ds.id} value={ds.id}>
@@ -127,7 +127,7 @@ export function RunEvalModal({
               </select>
             </label>
 
-            <label className="flex flex-col gap-1.5 text-xs">
+            <label className="flex min-w-0 flex-col gap-1.5 text-xs">
               <span className="font-medium text-slate-700">Run Label</span>
               <input
                 type="text"
@@ -138,26 +138,26 @@ export function RunEvalModal({
                 minLength={2}
                 maxLength={100}
                 disabled={submitting}
-                className="rounded-xl border border-slate-200 bg-[#F4F6F5] px-3 py-2 text-xs text-slate-900 outline-none focus:border-[#059669] focus:bg-white"
+                className="w-full min-w-0 rounded-xl border border-slate-200 bg-[#F4F6F5] px-3 py-2 text-sm text-slate-900 outline-none focus:border-[#059669] focus:bg-white sm:text-xs"
               />
             </label>
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-2">
-            <label className="flex flex-col gap-1.5 text-xs">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <label className="flex min-w-0 flex-col gap-1.5 text-xs">
               <span className="font-medium text-slate-700">LLM Provider</span>
               <select
                 value={provider}
                 onChange={(e) => handleProviderChange(e.target.value as LlmProvider)}
                 disabled={submitting}
-                className="rounded-xl border border-slate-200 bg-[#F4F6F5] px-3 py-2 text-xs text-slate-900 outline-none focus:border-[#059669] focus:bg-white"
+                className="w-full min-w-0 rounded-xl border border-slate-200 bg-[#F4F6F5] px-3 py-2 text-sm text-slate-900 outline-none focus:border-[#059669] focus:bg-white sm:text-xs"
               >
                 <option value="gemini">Google Gemini (@google/genai)</option>
                 <option value="mistral">Mistral AI (@mistralai/mistralai)</option>
               </select>
             </label>
 
-            <label className="flex flex-col gap-1.5 text-xs">
+            <label className="flex min-w-0 flex-col gap-1.5 text-xs">
               <span className="font-medium text-slate-700">Model ID</span>
               <input
                 type="text"
@@ -165,7 +165,7 @@ export function RunEvalModal({
                 onChange={(e) => setModel(e.target.value)}
                 placeholder="gemini-3.8-flash"
                 disabled={submitting}
-                className="rounded-xl border border-slate-200 bg-[#F4F6F5] px-3 py-2 font-mono text-xs text-slate-900 outline-none focus:border-[#059669] focus:bg-white"
+                className="w-full min-w-0 rounded-xl border border-slate-200 bg-[#F4F6F5] px-3 py-2 font-mono text-sm text-slate-900 outline-none focus:border-[#059669] focus:bg-white sm:text-xs"
               />
             </label>
           </div>
@@ -179,7 +179,7 @@ export function RunEvalModal({
               required
               minLength={5}
               disabled={submitting}
-              className="rounded-xl border border-slate-200 bg-[#F4F6F5] p-3 text-xs leading-relaxed text-slate-900 outline-none focus:border-[#059669] focus:bg-white"
+              className="w-full rounded-xl border border-slate-200 bg-[#F4F6F5] p-3 text-sm leading-relaxed text-slate-900 outline-none focus:border-[#059669] focus:bg-white sm:text-xs"
             />
           </label>
 
@@ -189,19 +189,19 @@ export function RunEvalModal({
             </div>
           )}
 
-          <div className="flex items-center justify-end gap-2.5 pt-2">
+          <div className="flex flex-col-reverse items-stretch justify-end gap-2 pt-2 sm:flex-row sm:items-center sm:gap-2.5">
             <button
               type="button"
               onClick={onClose}
               disabled={submitting}
-              className="rounded-full border border-slate-200 px-4 py-2 text-xs font-medium text-slate-600 transition hover:bg-slate-50 disabled:opacity-50"
+              className="rounded-full border border-slate-200 px-4 py-2.5 text-xs font-medium text-slate-600 transition hover:bg-slate-50 disabled:opacity-50 sm:py-2"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={submitting}
-              className="inline-flex items-center gap-2 rounded-full bg-[#059669] px-5 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-[#047857] disabled:opacity-60"
+              className="inline-flex items-center justify-center gap-2 rounded-full bg-[#059669] px-5 py-2.5 text-xs font-semibold text-white shadow-sm transition hover:bg-[#047857] disabled:opacity-60 sm:py-2"
             >
               {submitting ? (
                 <>

@@ -126,7 +126,7 @@ export function Datasets({ datasets, onDatasetsChanged }: DatasetsProps) {
   }
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-4 sm:space-y-5">
       {feedback && (
         <div
           className={`rounded-2xl border px-4 py-3 text-xs font-medium ${
@@ -139,11 +139,11 @@ export function Datasets({ datasets, onDatasetsChanged }: DatasetsProps) {
         </div>
       )}
 
-      <div className="grid gap-5 lg:grid-cols-12">
+      <div className="grid grid-cols-1 gap-4 sm:gap-5 lg:grid-cols-12">
         {/* Left: Dataset List + New Dataset Form */}
-        <div className="space-y-5 lg:col-span-5">
-          <section className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm">
-            <div className="flex items-center justify-between pb-4">
+        <div className="min-w-0 space-y-4 sm:space-y-5 lg:col-span-5">
+          <section className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm sm:p-6">
+            <div className="flex flex-wrap items-center justify-between gap-2 pb-4">
               <h2 className="text-sm font-semibold text-slate-900">Benchmark Datasets</h2>
               <span className="rounded-full bg-[#ECFDF5] px-2.5 py-0.5 text-[11px] font-semibold text-[#047857]">
                 {datasets.length} Total
@@ -158,13 +158,13 @@ export function Datasets({ datasets, onDatasetsChanged }: DatasetsProps) {
                     key={ds.id}
                     type="button"
                     onClick={() => setSelectedId(ds.id)}
-                    className={`flex w-full items-start justify-between rounded-xl border p-3.5 text-left transition ${
+                    className={`flex w-full items-start justify-between gap-2 rounded-xl border p-3.5 text-left transition ${
                       isSelected
                         ? 'border-[#059669] bg-[#ECFDF5]/60'
                         : 'border-slate-200/70 bg-[#F4F6F5]/50 hover:border-slate-300'
                     }`}
                   >
-                    <div className="min-w-0 pr-3">
+                    <div className="min-w-0">
                       <p className="truncate text-xs font-semibold text-slate-900">{ds.name}</p>
                       <p className="mt-0.5 line-clamp-2 text-[11px] text-slate-500">
                         {ds.description || 'No description provided'}
@@ -179,7 +179,7 @@ export function Datasets({ datasets, onDatasetsChanged }: DatasetsProps) {
             </div>
           </section>
 
-          <section className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm">
+          <section className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm sm:p-6">
             <h3 className="text-sm font-semibold text-slate-900">Create New Dataset</h3>
             <form onSubmit={(e) => void handleCreateDataset(e)} className="mt-4 space-y-3">
               <input
@@ -190,19 +190,19 @@ export function Datasets({ datasets, onDatasetsChanged }: DatasetsProps) {
                 required
                 minLength={2}
                 maxLength={120}
-                className="w-full rounded-xl border border-slate-200 bg-[#F4F6F5] px-3 py-2 text-xs text-slate-900 outline-none focus:border-[#059669] focus:bg-white"
+                className="w-full rounded-xl border border-slate-200 bg-[#F4F6F5] px-3 py-2 text-sm text-slate-900 outline-none focus:border-[#059669] focus:bg-white sm:text-xs"
               />
               <textarea
                 value={dsDescription}
                 onChange={(e) => setDsDescription(e.target.value)}
                 placeholder="Optional description"
                 rows={2}
-                className="w-full rounded-xl border border-slate-200 bg-[#F4F6F5] px-3 py-2 text-xs text-slate-900 outline-none focus:border-[#059669] focus:bg-white"
+                className="w-full rounded-xl border border-slate-200 bg-[#F4F6F5] px-3 py-2 text-sm text-slate-900 outline-none focus:border-[#059669] focus:bg-white sm:text-xs"
               />
               <button
                 type="submit"
                 disabled={creatingDs}
-                className="inline-flex items-center gap-1.5 rounded-full bg-[#059669] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#047857] disabled:opacity-60"
+                className="inline-flex w-full items-center justify-center gap-1.5 rounded-full bg-[#059669] px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-[#047857] disabled:opacity-60 sm:w-auto sm:py-2"
               >
                 {creatingDs ? (
                   <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -216,15 +216,15 @@ export function Datasets({ datasets, onDatasetsChanged }: DatasetsProps) {
         </div>
 
         {/* Right: Selected Dataset Cases + Add Case Form */}
-        <div className="space-y-5 lg:col-span-7">
-          <section className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-4">
-              <div className="flex items-center gap-2.5">
-                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#ECFDF5] text-[#059669]">
+        <div className="min-w-0 space-y-4 sm:space-y-5 lg:col-span-7">
+          <section className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm sm:p-6">
+            <div className="flex items-center justify-between gap-2 border-b border-slate-100 pb-4">
+              <div className="flex min-w-0 items-center gap-2.5">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#ECFDF5] text-[#059669]">
                   <Database className="h-4 w-4" />
                 </div>
-                <div>
-                  <h2 className="text-sm font-semibold text-slate-900">
+                <div className="min-w-0">
+                  <h2 className="truncate text-sm font-semibold text-slate-900">
                     {selectedDetail?.name ?? 'Select a dataset'}
                   </h2>
                   <p className="text-xs text-slate-500">
@@ -245,10 +245,10 @@ export function Datasets({ datasets, onDatasetsChanged }: DatasetsProps) {
                     key={tc.id}
                     className="rounded-xl border border-slate-200/70 bg-[#F4F6F5]/60 p-3.5"
                   >
-                    <p className="text-xs font-semibold text-slate-900">
+                    <p className="break-words text-xs font-semibold text-slate-900">
                       #{idx + 1} · {tc.question}
                     </p>
-                    <p className="mt-1 text-[11px] leading-relaxed text-slate-600">
+                    <p className="mt-1 break-words text-[11px] leading-relaxed text-slate-600">
                       <span className="font-medium text-[#047857]">Expected:</span>{' '}
                       {tc.expected_answer}
                     </p>
@@ -272,7 +272,7 @@ export function Datasets({ datasets, onDatasetsChanged }: DatasetsProps) {
                   placeholder="Customer question / prompt input"
                   required
                   minLength={3}
-                  className="w-full rounded-xl border border-slate-200 bg-[#F4F6F5] px-3 py-2 text-xs text-slate-900 outline-none focus:border-[#059669] focus:bg-white"
+                  className="w-full rounded-xl border border-slate-200 bg-[#F4F6F5] px-3 py-2 text-sm text-slate-900 outline-none focus:border-[#059669] focus:bg-white sm:text-xs"
                 />
                 <textarea
                   value={expectedAnswer}
@@ -280,19 +280,19 @@ export function Datasets({ datasets, onDatasetsChanged }: DatasetsProps) {
                   placeholder="Expected policy-accurate answer"
                   required
                   rows={2}
-                  className="w-full rounded-xl border border-slate-200 bg-[#F4F6F5] px-3 py-2 text-xs text-slate-900 outline-none focus:border-[#059669] focus:bg-white"
+                  className="w-full rounded-xl border border-slate-200 bg-[#F4F6F5] px-3 py-2 text-sm text-slate-900 outline-none focus:border-[#059669] focus:bg-white sm:text-xs"
                 />
                 <textarea
                   value={context}
                   onChange={(e) => setContext(e.target.value)}
                   placeholder="Optional reference policy context"
                   rows={2}
-                  className="w-full rounded-xl border border-slate-200 bg-[#F4F6F5] px-3 py-2 text-xs text-slate-900 outline-none focus:border-[#059669] focus:bg-white"
+                  className="w-full rounded-xl border border-slate-200 bg-[#F4F6F5] px-3 py-2 text-sm text-slate-900 outline-none focus:border-[#059669] focus:bg-white sm:text-xs"
                 />
                 <button
                   type="submit"
                   disabled={addingCase}
-                  className="inline-flex items-center gap-1.5 rounded-full bg-[#047857] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#059669] disabled:opacity-60"
+                  className="inline-flex w-full items-center justify-center gap-1.5 rounded-full bg-[#047857] px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-[#059669] disabled:opacity-60 sm:w-auto sm:py-2"
                 >
                   {addingCase ? (
                     <Loader2 className="h-3.5 w-3.5 animate-spin" />
